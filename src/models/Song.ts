@@ -27,6 +27,15 @@ export class Song {
   @Column({ default: 0 })
   streams!: number;
 
+  @Column({ type: "varchar", nullable: true })
+  coverImage?: string | null;
+
+  @Column({ type: "int", nullable: true })
+  trackNumber?: number | null;
+
+  @Column({ type: "boolean", default: true })
+  isPublished!: boolean;
+
   @ManyToOne(() => Album, album => album.songs, { onDelete: "CASCADE", nullable: true })
   album?: Album;
 

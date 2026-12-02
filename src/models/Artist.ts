@@ -15,6 +15,13 @@ export class Artist {
   @Column("text", { nullable: true })
   bio!: string;
 
+  // Optional translations of the biography, keyed by site language.
+  @Column("simple-json", { nullable: true })
+  bioTranslations!: {
+    en?: string;
+    wo?: string;
+  } | null;
+
   @Column({ nullable: true })
   profileImage!: string;
 
@@ -26,6 +33,7 @@ export class Artist {
     spotify?: string;
     twitter?: string;
     tiktok?: string;
+    snapchat?: string;
   };
 
   @Column("simple-json", { nullable: true })

@@ -1,55 +1,48 @@
 import "reflect-metadata";
-import { AppDataSource } from "../server";
-import { AdminUser } from "../models/AdminUser";
 import bcrypt from "bcrypt";
-import dotenv from "dotenv";
+import { AppDataSource } from "../data-source";
+import { passwordProblem } from "../lib/password";
+import { AdminUser } from "../models/AdminUser";
 
-dotenv.config();
-
+// Creates the first administrator account from ADMIN_EMAIL / ADMIN_PASSWORD.
 async function seedDatabase() {
-  try {
-    // Initialize database connection
-    await AppDataSource.initialize();
-    console.log("✅ Database connected");
+  const email = (process.env.ADMIN_EMAIL || "admin@mouhamedev.sn").trim().toLowerCase();
+  const password = process.env.ADMIN_PASSWORD;
 
+  try {
+    await AppDataSource.initialize();
     const adminRepository = AppDataSource.getRepository(AdminUser);
 
-    // Check if admin already exists
-    const existingAdmin = await adminRepository.findOne({
-      where: { email: "admin@mouhamedev.sn" }
-    });
+    const existingAdmin = await adminRepository
+      .createQueryBuilder("user")
+      .where("LOWER(user.email) = :email", { email })
+      .getOne();
 
     if (existingAdmin) {
-      console.log("⚠️  Admin account already exists!");
-      console.log(`Email: ${existingAdmin.email}`);
-      console.log(`Role: ${existingAdmin.role}`);
+      console.log(`Un compte existe déjà pour ${existingAdmin.email} (${existingAdmin.role}).`);
+      console.log("Pour changer son mot de passe : npm run admin:password");
     } else {
-      // Get password from environment or use default for development only
-      const password = process.env.ADMIN_PASSWORD || "Change_Me_123!@#";
-      const passwordHash = await bcrypt.hash(password, 10);
+      const problem = password ? passwordProblem(password, email) : "ADMIN_PASSWORD est absent du fichier .env.";
+      if (problem) throw new Error(`Impossible de créer le compte administrateur. ${problem}`);
 
-      // Create admin user
-      const admin = adminRepository.create({
-        email: "admin@mouhamedev.sn",
-        passwordHash,
-        role: "admin"
-      });
-
-      await adminRepository.save(admin);
-
-      console.log("✅ Admin account created successfully!");
-      console.log("");
-      console.log("📋 Login credentials:");
-      console.log(`   Email: admin@mouhamedev.sn`);
-      console.log(`   Password: ${password}`);
-      console.log("");
-      console.log("🌐 Access admin dashboard: http://localhost:5174");
+      await adminRepository.save(
+        adminRepository.create({
+          email,
+          passwordHash: await bcrypt.hash(password!, 12),
+          role: "admin",
+          // Temporary: a personal password is chosen at the first sign-in.
+          passwordChangedAt: null,
+        })
+      );
+      console.log(`Compte administrateur créé pour ${email}.`);
+      console.log("Connectez-vous sur /admin avec le mot de passe défini dans ADMIN_PASSWORD :");
+      console.log("un mot de passe personnel sera demandé à la première connexion.");
     }
 
     await AppDataSource.destroy();
     process.exit(0);
   } catch (error) {
-    console.error("❌ Error:", error);
+    console.error(error instanceof Error ? error.message : error);
     process.exit(1);
   }
 }

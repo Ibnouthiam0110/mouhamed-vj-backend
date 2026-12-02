@@ -1,5 +1,5 @@
 import "reflect-metadata";
-import { AppDataSource } from "../server";
+import { AppDataSource } from "../data-source";
 import { Artist } from "../models/Artist";
 import { Album } from "../models/Album";
 import { Song } from "../models/Song";
@@ -10,7 +10,7 @@ import { Gallery } from "../models/Gallery";
 async function seedData() {
   try {
     await AppDataSource.initialize();
-    console.log("✅ Database connected");
+    console.log("Database connected");
 
     const artistRepository = AppDataSource.getRepository(Artist);
     const albumRepository = AppDataSource.getRepository(Album);
@@ -22,7 +22,7 @@ async function seedData() {
     // Check if data already exists
     const existingArtist = await artistRepository.findOne({ where: { name: "Mouhamed VJ" } });
     if (existingArtist) {
-      console.log("⚠️  Data already exists");
+      console.log("Data already exists, nothing to do.");
       await AppDataSource.destroy();
       process.exit(0);
     }
@@ -44,7 +44,7 @@ async function seedData() {
       }
     });
     await artistRepository.save(artist);
-    console.log("✅ Artist created");
+    console.log("Artist created");
 
     // Create albums
     const album1 = albumRepository.create({
@@ -62,7 +62,7 @@ async function seedData() {
       artist
     });
     await albumRepository.save([album1, album2]);
-    console.log("✅ Albums created");
+    console.log("Albums created");
 
     // Create songs
     const songs = [
@@ -82,7 +82,7 @@ async function seedData() {
       });
       await songRepository.save(song);
     }
-    console.log("✅ Songs created");
+    console.log("Songs created");
 
     // Create blog posts
     const blogs = [
@@ -108,7 +108,7 @@ async function seedData() {
       });
       await blogRepository.save(blog);
     }
-    console.log("✅ Blog posts created");
+    console.log("Blog posts created");
 
     // Create concerts
     const concerts = [
@@ -141,7 +141,7 @@ async function seedData() {
       });
       await concertRepository.save(concert);
     }
-    console.log("✅ Concerts created");
+    console.log("Concerts created");
 
     // Create gallery
     const galleryItems = [
@@ -161,13 +161,13 @@ async function seedData() {
       });
       await galleryRepository.save(media);
     }
-    console.log("✅ Gallery created");
+    console.log("Gallery created");
 
-    console.log("\n✅ ✅ ✅ Seed data created successfully! ✅ ✅ ✅\n");
+    console.log("Sample data created.");
     await AppDataSource.destroy();
     process.exit(0);
   } catch (error) {
-    console.error("❌ Error:", error);
+    console.error("Seed failed:", error);
     process.exit(1);
   }
 }

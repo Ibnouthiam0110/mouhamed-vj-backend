@@ -19,6 +19,9 @@ export class Album {
   @Column({ nullable: true })
   coverImage!: string;
 
+  @Column({ type: "boolean", default: true })
+  isPublished!: boolean;
+
   @ManyToOne(() => Artist, artist => artist.albums, { onDelete: "CASCADE" })
   artist!: Artist;
 

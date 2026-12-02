@@ -1,0 +1,93 @@
+/* Transitions of the artist space: short and quiet, they confirm what just changed
+   (a page opening, content arriving, a window appearing) without slowing the work.
+   Visitors who asked their device to reduce motion get none of it (see base.css). */
+
+:root {
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* A page opens. Opacity only on the page itself: a movement here would shift the
+   save bar, which is pinned to the bottom of the screen on phones. */
+.page-enter {
+  animation: page-in 0.3s ease-out backwards;
+}
+
+.page-enter .page-header {
+  animation: page-header-in 0.45s var(--ease-out) backwards;
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes page-header-in {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+
+/* Lists and grids replacing their loading placeholders */
+.list,
+.album-grid,
+.photo-grid,
+.dashboard-grid,
+.device-list,
+.tracklist {
+  animation: content-in 0.35s ease-out backwards;
+}
+
+@keyframes content-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Buttons respond to the press */
+.btn {
+  transition:
+    background-color 0.15s,
+    border-color 0.15s,
+    color 0.15s,
+    translate 0.1s;
+}
+
+.btn:active:not(:disabled) {
+  translate: 0 1px;
+}
+
+/* Windows: the backdrop fades in; on phones the window rises from the bottom edge */
+.dialog::backdrop {
+  animation: backdrop-in 0.2s ease-out;
+}
+
+@keyframes backdrop-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .dialog[open] {
+    animation: sheet-in 0.32s var(--ease-out);
+  }
+}
+
+@keyframes sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+/* Album covers and photos lift slightly under the pointer */
+@media (hover: hover) {
+  .album-cover {
+    transition: box-shadow 0.25s ease;
+  }
+
+  .album-tile:hover .album-cover {
+    box-shadow: 0 14px 28px -14px rgba(25, 27, 51, 0.45);
+  }
+}
